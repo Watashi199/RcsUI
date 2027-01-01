@@ -3,7 +3,7 @@
 # mises à jour par Dependabot (.github/dependabot.yml).
 
 # 1) Frontend SvelteKit (adapter-static)
-FROM node:24-alpine@sha256:116b800c3754b440ee0aa3ed2f20f5bf3d99a554bfd9adeea09ea8017f6e85f5 AS web
+FROM node:24-alpine@sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f AS web
 WORKDIR /src/web
 COPY web/package.json web/package-lock.json ./
 RUN npm ci --ignore-scripts
@@ -11,7 +11,7 @@ COPY web/ ./
 RUN npx svelte-kit sync && npm run build
 
 # 2) Backend Go (pur Go, cross-compilation sans CGO)
-FROM --platform=$BUILDPLATFORM golang:1.27-alpine@sha256:70bd7ddea8b6cbe5d6943cde279d6b67feb10cc924fb9100d1d8757c1575b280 AS go
+FROM --platform=$BUILDPLATFORM golang:1.27-alpine@sha256:8a75a689dd0c842764e6df05ff6d8a06fd2c2824f3668352f747bef28e6b39fa AS go
 WORKDIR /src
 COPY go.mod go.sum ./
 RUN --mount=type=cache,target=/go/pkg/mod go mod download
@@ -30,7 +30,7 @@ RUN --mount=type=cache,target=/root/.cache/go-build --mount=type=cache,target=/g
       -o /out/rcsui ./cmd/rcsui
 
 # 3) Runtime : rsync + openssh-client, utilisateur non-root
-FROM alpine:3.24@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf
+FROM alpine:3.25@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e
 RUN apk add --no-cache rsync openssh-client ca-certificates tzdata tini su-exec shadow \
  && addgroup -S -g 1000 rcsui && adduser -S -D -u 1000 -G rcsui -h /home/rcsui rcsui \
  && mkdir -p /data && chown rcsui:rcsui /data
